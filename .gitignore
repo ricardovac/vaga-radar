@@ -1,0 +1,15 @@
+# Secrets — NUNCA comitar
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Logs / caches
+*.log
+npm-debug.log*
+.DS_Store
+
+# Build
+dist/

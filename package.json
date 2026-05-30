@@ -1,0 +1,30 @@
+{
+  "name": "vaga-radar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Monitor de vagas dev brasileiras com notificação por e-mail e carta de apresentação gerada por IA",
+  "bin": {
+    "vaga-radar": "src/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts run",
+    "cli": "tsx src/index.ts",
+    "dry-run": "tsx src/index.ts run --dry",
+    "preview": "tsx src/index.ts preview",
+    "collect": "tsx src/index.ts collect",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.100.1",
+    "dotenv": "^17.0.0",
+    "nodemailer": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/nodemailer": "^7.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}

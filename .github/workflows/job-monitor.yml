@@ -1,0 +1,60 @@
+name: job-monitor
+
+on:
+  schedule:
+    # A cada 15 minutos. Ajuste se quiser (cron UTC). Pode atrasar sob carga do GitHub.
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {} # permite rodar manualmente na aba Actions
+
+# Necessário para o bot commitar data/seen.json de volta (dedup entre execuções).
+permissions:
+  contents: write
+
+concurrency:
+  group: job-monitor
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - run: npm ci
+
+      - name: Rodar o monitor
+        env:
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          NOTIFY_TO: ${{ vars.NOTIFY_TO }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TRIAGE_MODEL: ${{ vars.TRIAGE_MODEL }}
+          TRIAGE_MIN_SCORE: ${{ vars.TRIAGE_MIN_SCORE }}
+          TRIAGE_MAX_INPUT: ${{ vars.TRIAGE_MAX_INPUT }}
+        run: npm start
+
+      - name: Persistir estado (vagas já vistas)
+        run: |
+          if [[ -n "$(git status --porcelain data/seen.json)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add data/seen.json
+            git commit -m "chore: atualiza vagas vistas [skip ci]"
+            git push
+          else
+            echo "Sem mudanças no estado."
+          fi
